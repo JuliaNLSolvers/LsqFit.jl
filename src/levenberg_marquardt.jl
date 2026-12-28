@@ -197,7 +197,12 @@ function levenberg_marquardt(
         mul!(n_buffer, transpose(J), value(df))
         rmul!(n_buffer, -1)
 
-        v .= JJ \ n_buffer
+        try
+            v .= JJ \ n_buffer
+        catch err
+            err isa SingularException || rethrow()
+            break
+        end
 
 
         if avv! != nothing

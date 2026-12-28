@@ -130,3 +130,12 @@ using LsqFit, Test, StableRNGs, NLSolversBase
         LsqFit.levenberg_marquardt(R4, [15.0, 15.0, 15.0], show_trace = true)
     end
 end
+
+@testset "Singular damped system" begin
+    # At the minimum damping, rounding leaves the columns identical.
+    model(t, p) = @. (p[1] + p[2]) * t
+    p0 = zeros(2)
+    fit = curve_fit(model, [0.0, 1.0], [0.0, 3.0], p0; lambda = 1e-16)
+    @test !fit.converged
+    @test coef(fit) == p0
+end
